@@ -19,7 +19,7 @@ import time
 import schedule
 from dotenv import load_dotenv
 
-from classifier import classify_article
+from classifier import classify_article, is_routine_disclosure
 from config import POLL_INTERVAL_MINUTES
 from db import finish_run, init_db, is_seen, mark_seen, record_article_event, start_run
 from enricher import apply_enrichment, enrich_company, is_target_vertical
@@ -58,6 +58,10 @@ def run_pipeline(dry_run: bool = False):
         # Mark seen immediately so a crash mid-run doesn't reprocess
         mark_seen(article["id"])
         new_count += 1
+
+        if is_routine_disclosure(article["title"]):
+            logger.info(f"Skipped routine disclosure: {article['title'][:70]}")
+            continue
 
         result = classify_article(article)
         if result is None:

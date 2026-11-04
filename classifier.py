@@ -1,12 +1,57 @@
 import json
 import logging
 import os
+import re
 
 from openai import OpenAI
 
-from config import CLASSIFICATION_SYSTEM_PROMPT, CLASSIFICATION_USER_PROMPT
+from config import CLASSIFICATION_SYSTEM_PROMPT, CLASSIFICATION_USER_PROMPT, ERP_SIGNALS
 
 logger = logging.getLogger(__name__)
+
+_NULL_NAMES = {"", "null", "none", "unknown", "n/a", "na"}
+_VALID_SIGNALS = {s.lower(): s for s in ERP_SIGNALS}
+
+# Routine public-company disclosures — never leads, skipped before GPT to save cost
+_ROUTINE_TITLE_RE = re.compile(
+    r"(first|second|third|fourth)[- ]quarter.*(results|earnings)"
+    r"|\bQ[1-4]\b.*(results|earnings)"
+    r"|(full[- ]year|annual|fiscal).*(results|earnings)"
+    r"|earnings (call|release|date)"
+    r"|(quarterly|cash|special) dividend|declares.*dividend|distributions? for"
+    r"|investor (conference|day)|to (participate|present) (in|at) .*conference"
+    r"|trading volume|share repurchase|buyback"
+    r"|(nasdaq|nyse|tsx).*(notification|notice|deficiency|compliance)"
+    r"|investigation reminder|class action|shareholder (alert|rights)|investors? (should|know)",
+    re.IGNORECASE,
+)
+
+# Hard rules GPT doesn't reliably follow from the prompt alone
+_C_SUITE_RE = re.compile(
+    r"\b(CEO|CFO|COO|chief (executive|financial|operating) officer)\b", re.IGNORECASE
+)
+_GROWTH_RANKING_RE = re.compile(r"\binc\.? ?5000\b|fastest[- ]growing", re.IGNORECASE)
+
+
+def is_routine_disclosure(title: str) -> bool:
+    return bool(_ROUTINE_TITLE_RE.search(title or ""))
+
+
+def _apply_hard_rules(result: dict, article: dict) -> None:
+    if result.get("industry_vertical") == "excluded":
+        return
+    text = f"{article.get('title', '')} {article.get('content', '')}"
+    signals = result.get("erp_signals") or []
+    likelihood = int(result.get("erp_likelihood") or 0)
+
+    if "Leadership Change" in signals:
+        if _C_SUITE_RE.search(text):
+            result["erp_likelihood"] = 10
+        else:
+            # Leadership Change is CEO/CFO/COO only
+            result["erp_signals"] = [s for s in signals if s != "Leadership Change"]
+    elif _GROWTH_RANKING_RE.search(text) and likelihood < 7:
+        result["erp_likelihood"] = 7
 
 _client: OpenAI | None = None
 
@@ -44,6 +89,23 @@ def classify_article(article: dict) -> dict | None:
 
         raw = response.choices[0].message.content
         result = json.loads(raw)
+
+        # GPT sometimes returns the string "null" instead of JSON null
+        name = str(result.get("company_name") or "").strip()
+        result["company_name"] = None if name.lower() in _NULL_NAMES else name
+
+        # Drop signal names GPT invented that aren't in ERP_SIGNALS
+        raw_signals = result.get("erp_signals") or []
+        result["erp_signals"] = [
+            _VALID_SIGNALS[str(s).strip().lower()]
+            for s in raw_signals
+            if str(s).strip().lower() in _VALID_SIGNALS
+        ]
+        dropped = [s for s in raw_signals if str(s).strip().lower() not in _VALID_SIGNALS]
+        if dropped:
+            logger.info(f"Dropped unknown signals {dropped} for: {article['title'][:60]}")
+
+        _apply_hard_rules(result, article)
 
         likelihood = result.get("erp_likelihood", 0)
         company = result.get("company_name", "?")

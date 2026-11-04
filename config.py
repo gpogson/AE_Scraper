@@ -138,10 +138,6 @@ RSS_FEEDS = [
         "url": "https://www.manufacturingdive.com/feeds/news/",
     },
     {
-        "name": "ManufacturingNet",
-        "url": "https://www.manufacturing.net/rss/all",
-    },
-    {
         "name": "TheFabricator",
         "url": "https://www.thefabricator.com/thefabricator/rss",
     },
@@ -216,20 +212,16 @@ RSS_FEEDS = [
         "url": "https://news.google.com/rss/search?q=manufacturer+OR+%22manufacturing+plant%22+expansion+OR+%22new+facility%22+OR+acquisition+Washington+OR+Oregon+OR+Idaho&hl=en-US&gl=US&ceid=US:en",
     },
     {
-        "name": "GoogleNews-Manufacturer-Mountain",
-        "url": "https://news.google.com/rss/search?q=manufacturer+OR+%22manufacturing+plant%22+expansion+OR+%22new+facility%22+OR+acquisition+Colorado+OR+Utah+OR+Arizona+OR+Nevada&hl=en-US&gl=US&ceid=US:en",
+        "name": "GoogleNews-Manufacturer-Mountain-Pacific",
+        "url": "https://news.google.com/rss/search?q=manufacturer+OR+%22manufacturing+plant%22+expansion+OR+%22new+facility%22+OR+acquisition+Utah+OR+Nevada+OR+Alaska+OR+Hawaii&hl=en-US&gl=US&ceid=US:en",
     },
     {
         "name": "GoogleNews-Manufacturer-California",
         "url": "https://news.google.com/rss/search?q=manufacturer+OR+%22manufacturing+facility%22+expansion+OR+%22new+plant%22+OR+acquisition+California&hl=en-US&gl=US&ceid=US:en",
     },
     {
-        "name": "GoogleNews-Manufacturer-Plains",
-        "url": "https://news.google.com/rss/search?q=manufacturer+OR+%22manufacturing+plant%22+expansion+OR+%22new+facility%22+OR+acquisition+Montana+OR+%22North+Dakota%22+OR+Nebraska+OR+Kansas+OR+Minnesota&hl=en-US&gl=US&ceid=US:en",
-    },
-    {
         "name": "GoogleNews-Manufacturer-Canada-West",
-        "url": "https://news.google.com/rss/search?q=manufacturer+OR+%22manufacturing+plant%22+expansion+OR+%22new+facility%22+OR+acquisition+%22British+Columbia%22+OR+Alberta+OR+Saskatchewan&hl=en-CA&gl=CA&ceid=CA:en",
+        "url": "https://news.google.com/rss/search?q=manufacturer+OR+%22manufacturing+plant%22+expansion+OR+%22new+facility%22+OR+acquisition+%22British+Columbia%22+OR+Manitoba+OR+Yukon+OR+%22Northwest+Territories%22+OR+Nunavut&hl=en-CA&gl=CA&ceid=CA:en",
     },
 
     # --- Google News RSS — manufacturing sub-verticals ---
@@ -268,14 +260,6 @@ RSS_FEEDS = [
         "url": "https://news.google.com/rss/search?q=Seattle+business+expansion+OR+acquisition+OR+%22new+hire%22+OR+%22opens+new%22&hl=en-US&gl=US&ceid=US:en",
     },
     {
-        "name": "GoogleNews-Denver-Business",
-        "url": "https://news.google.com/rss/search?q=Denver+business+expansion+OR+acquisition+OR+%22new+hire%22+OR+%22opens+new%22&hl=en-US&gl=US&ceid=US:en",
-    },
-    {
-        "name": "GoogleNews-Phoenix-Business",
-        "url": "https://news.google.com/rss/search?q=Phoenix+Arizona+business+expansion+OR+acquisition+OR+%22opens+new%22&hl=en-US&gl=US&ceid=US:en",
-    },
-    {
         "name": "GoogleNews-Portland-Business",
         "url": "https://news.google.com/rss/search?q=Portland+Oregon+business+expansion+OR+acquisition+OR+%22opens+new%22&hl=en-US&gl=US&ceid=US:en",
     },
@@ -284,8 +268,8 @@ RSS_FEEDS = [
         "url": "https://news.google.com/rss/search?q=%22Salt+Lake%22+OR+Utah+business+expansion+OR+acquisition+OR+%22opens+new%22&hl=en-US&gl=US&ceid=US:en",
     },
     {
-        "name": "GoogleNews-Calgary-Vancouver",
-        "url": "https://news.google.com/rss/search?q=Calgary+OR+Vancouver+OR+Edmonton+business+expansion+OR+acquisition+OR+%22opens+new%22&hl=en-CA&gl=CA&ceid=CA:en",
+        "name": "GoogleNews-Vancouver-Winnipeg",
+        "url": "https://news.google.com/rss/search?q=Vancouver+OR+Victoria+OR+Winnipeg+business+expansion+OR+acquisition+OR+%22opens+new%22&hl=en-CA&gl=CA&ceid=CA:en",
     },
 ]
 
@@ -311,6 +295,8 @@ Industry fit is judged separately via industry_vertical below — score erp_like
 
 DO NOT score cannabis/marijuana companies or large automotive OEMs (Ford, GM, Toyota, Stellantis, etc.). Score these 1 and leave erp_signals empty.
 
+DO NOT score routine public-company disclosures, no matter what they mention: quarterly/annual earnings results, guidance updates, investor conference participation, dividends, buybacks, stock exchange notices, trading volume reports, and shareholder lawsuit notices. Score these 1 and leave erp_signals empty. Record revenue, acquisitions, or products mentioned inside an earnings release do NOT count.
+
 ━━━ ERP SIGNAL CATEGORIES ━━━
 Use exact names only. Every signal counts whether it has HAPPENED or is PLANNED (announced plans, intent, groundbreaking, land purchase or permits for a facility, hiring ahead of an opening, "plans to", "will open", "expects to").
 1. "Leadership Change" — ONLY a new CEO, CFO, or COO hire or appointment. No other titles qualify.
@@ -332,7 +318,7 @@ This is your most important output. Use JUDGMENT — the bands below are guides,
 
 Guide bands:
 9–10 → Act now. New CEO, CFO, or COO (always 10). Being acquired or taking PE/strategic investment. Acquiring another business. Article mentions system pain or outgrowing current tools.
-7–8  → Real milestone, happening or planned: new facility, plant, warehouse, or flagship/retail store; entering a new state or country; landing a major retail or new sales channel; a new product line needing new production; any funding round; doubling capacity or a hiring push; a fastest-growing ranking (e.g. Inc. 5000) or award that cites big revenue or demand growth.
+7–8  → Real milestone, happening or planned: new facility, plant, warehouse, or flagship/retail store; entering a new state or country; landing a major retail or new sales channel; a new product line needing new production; any funding round; doubling capacity or a hiring push; a fastest-growing ranking (e.g. Inc. 5000 — always at least 7) or award that cites big revenue or demand growth.
 5–6  → Growth indicator. Momentum without a concrete operational change yet — e.g. a "best of" or brand award, a press feature on rapid growth, a notable partnership.
 4–5  → A product, taste, or design award with no growth context still hints the brand is getting noticed — score it here, not lower.
 2–3  → Minor. Single flavor/SKU extension, routine hire below C-suite, charity or community news.
@@ -344,13 +330,14 @@ Adjust with judgment:
 - An award or ranking that is explicitly about growth (e.g. fastest-growing company lists, revenue growth) is worth more than one about taste or design.
 - Planned events score about the same as completed ones. Lower a step only if the plan is vague or more than ~2 years out.
 - Lower when the company sounds large, established, or already enterprise-grade.
+- Publicly traded companies (NYSE, Nasdaq, TSX tickers) are almost never small enough — default 1–4 unless it is clearly a micro-cap undergoing a major operational change.
 
 ━━━ INDUSTRY VERTICAL ━━━
 Use common sense — does this company's business revolve around physical products?
 - "products" — it makes, grows, distributes, or sells physical goods (manufacturers, food & beverage producers, farms, wholesale distributors, consumer brands, retailers, commercial printers).
 - "services" — it mainly sells services, software, or expertise (SaaS, consulting, agencies, staffing/recruiting, financial, legal, healthcare providers, contractors, logistics). Also "services": real estate companies, REITs, landlords, investment/holding companies, and mineral or energy royalty owners — owning assets is not making products.
 Vehicle dealers (auto, boat, RV, motorcycle, ATV) count as "services".
-- "excluded" — never a prospect: governments of any kind (tribal governments/nations, cities, counties, states, agencies), schools and universities, nonprofits and associations, and mining companies (mineral exploration, mining, quarrying — including gold/silver/lithium/copper explorers).
+- "excluded" — never a prospect: governments of any kind (tribal governments/nations, cities, counties, states, agencies), schools and universities, nonprofits and associations, mining companies (mineral exploration, mining, quarrying — including gold/silver/lithium/copper explorers), and oil & gas companies (exploration, drilling, production, oilfield services, pipelines).
 Judge by what the company IS, not by what the article mentions. If it does both, choose what drives most of its revenue.
 
 ━━━ SIGNAL SUMMARY ━━━
