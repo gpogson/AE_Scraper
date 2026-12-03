@@ -35,7 +35,8 @@ _GROWTH_RANKING_RE = re.compile(r"\binc\.? ?5000\b|fastest[- ]growing", re.IGNOR
 # Backstop for industry tagging: GPT often calls software/biotech "products"
 # because the article announces a "product launch". Matched against sub_industry.
 _EXCLUDED_INDUSTRY_RE = re.compile(
-    r"pharma|biotech|biopharm|drug (discovery|development)|therapeutic|clinical[- ]stage|life sciences"
+    r"pharma|biotech|biopharm|drug (discovery|development)|therapeutic|clinical|life sciences"
+    r"|medical|medtech|diagnostic|orthodont|dental|healthcare|health care|hospital|surgical"
     r"|\bmining\b|mineral (exploration|processing|extraction)|minerals (production|processing)|rare earth|uranium|oil (and|&) gas|petroleum",
     re.IGNORECASE,
 )

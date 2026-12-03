@@ -74,7 +74,7 @@ Article:
 
 Pull location from datelines (e.g. "SEATTLE, WA —"), HQ mentions, or where the company operates.
 Estimate revenue and headcount from funding size, facility scale, growth language, and industry norms.
-Prefix estimates with "est.". Only use null if the article gives no basis at all for an estimate. Never write "unknown" or "string".
+Prefix estimates with "est.". You MUST give a best-guess estimate for employees and revenue even with little to go on (use company stage, funding, store/retail footprint, product category, and industry norms). Never write null, "unknown", or "string" for those fields.
 
 Reply ONLY with this JSON:
 {{
@@ -261,10 +261,46 @@ def _firmographics_score(enrichment: dict) -> tuple[float, str | None]:
 # Public API
 # ---------------------------------------------------------------------------
 
+def _fill_missing_size(result: dict, company_name: str, article_content: str) -> dict:
+    """
+    Guarantee an estimate for employees and revenue so a lead never shows "Unknown".
+    Order: article-based GPT estimate -> derive one from the other -> labeled fallback range.
+    Fallback ranges carry no numeric estimate, so they score neutral rather than as a perfect fit.
+    """
+    def missing():
+        return result.get("employee_count") is None or result.get("estimated_revenue") is None
+
+    if missing() and article_content:
+        estimate = _estimate_from_article(company_name, article_content)
+        if estimate:
+            estimate = _clean_enrichment(estimate)
+            for text_key, num_key in (("employee_count", "employee_count_est"), ("estimated_revenue", "revenue_millions_est")):
+                if result.get(text_key) is None and estimate.get(text_key) is not None:
+                    result[text_key], result[num_key] = estimate.get(text_key), estimate.get(num_key)
+            for key in ("hq_city", "hq_state_or_province", "hq_country", "website", "industry"):
+                if not result.get(key) and estimate.get(key):
+                    result[key] = estimate[key]
+
+    # ~ $200K revenue per employee is typical for small product companies
+    emp, rev = result.get("employee_count_est"), result.get("revenue_millions_est")
+    if result.get("estimated_revenue") is None and emp:
+        result["revenue_millions_est"] = round(emp * 0.2, 1)
+        result["estimated_revenue"] = f"est. ${result['revenue_millions_est']:g}M"
+    if result.get("employee_count") is None and rev:
+        result["employee_count_est"] = max(1, round(rev / 0.2))
+        result["employee_count"] = f"est. {result['employee_count_est']}"
+
+    if result.get("employee_count") is None:
+        result["employee_count"], result["employee_count_est"] = "est. 10-50 (no public data)", None
+    if result.get("estimated_revenue") is None:
+        result["estimated_revenue"], result["revenue_millions_est"] = "est. $2M-$10M (no public data)", None
+    return result
+
+
 def enrich_company(company_name: str, article_content: str = "") -> dict | None:
     """
-    Look up company firmographics via Serper + GPT.
-    Falls back to extracting estimates from article content if Serper finds nothing.
+    Look up company firmographics via Serper + GPT, then fill any missing size
+    fields with estimates (see _fill_missing_size).
     L1: in-memory cache (process lifetime).
     L2: Postgres company_cache table (persists across deploys).
     """
@@ -272,55 +308,49 @@ def enrich_company(company_name: str, article_content: str = "") -> dict | None:
         return None
 
     cache_key = company_name.strip().lower()
+    result = None
 
     # L1: in-memory
     if cache_key in _memory_cache:
         logger.info(f"Cache hit (memory) for '{company_name}'")
-        return _clean_enrichment(_memory_cache[cache_key])
+        result = _clean_enrichment(_memory_cache[cache_key])
 
     # L2: database
-    try:
-        from db import get_cached_company
-        cached = get_cached_company(cache_key)
-        if cached:
-            cached = _clean_enrichment(cached)
-            _memory_cache[cache_key] = cached
-            logger.info(f"Cache hit (DB) for '{company_name}'")
-            return cached
-    except Exception:
-        logger.debug("DB cache lookup failed", exc_info=True)
-
-    snippet = _serper_search(company_name)
-    if snippet:
-        logger.info(f"Serper data for '{company_name}': {snippet[:120]}")
-        result = _extract_with_gpt(company_name, snippet)
-    elif article_content:
-        logger.info(f"No Serper data for '{company_name}' — estimating from article content")
-        result = _estimate_from_article(company_name, article_content)
-    else:
-        logger.info(f"No Serper data for '{company_name}' and no article content — skipping enrichment")
-        return None
     if result is None:
-        return None
-    result = _clean_enrichment(result)
+        try:
+            from db import get_cached_company
+            cached = get_cached_company(cache_key)
+            if cached:
+                logger.info(f"Cache hit (DB) for '{company_name}'")
+                result = _clean_enrichment(cached)
+        except Exception:
+            logger.debug("DB cache lookup failed", exc_info=True)
 
-    # Search found the company but no size data — try estimating from the article
-    if snippet and article_content and (
-        result.get("employee_count") is None or result.get("estimated_revenue") is None
-    ):
-        estimate = _estimate_from_article(company_name, article_content)
-        if estimate:
-            estimate = _clean_enrichment(estimate)
-            for keys in (("employee_count", "employee_count_est"), ("estimated_revenue", "revenue_millions_est")):
-                if result.get(keys[0]) is None and estimate.get(keys[0]) is not None:
-                    result[keys[0]], result[keys[1]] = estimate.get(keys[0]), estimate.get(keys[1])
+    if result is None:
+        snippet = _serper_search(company_name)
+        if snippet:
+            logger.info(f"Serper data for '{company_name}': {snippet[:120]}")
+            result = _extract_with_gpt(company_name, snippet)
+        elif article_content:
+            logger.info(f"No Serper data for '{company_name}' — estimating from article content")
+            result = _estimate_from_article(company_name, article_content)
+        else:
+            logger.info(f"No Serper data for '{company_name}' and no article content — skipping enrichment")
+            return None
+        if result is None:
+            return None
+        result = _clean_enrichment(result)
 
-    _memory_cache[cache_key] = result
-    try:
-        from db import set_cached_company as _set
-        _set(cache_key, result)
-    except Exception:
-        logger.debug("DB cache write failed", exc_info=True)
+    before = (result.get("employee_count"), result.get("estimated_revenue"))
+    result = _fill_missing_size(result, company_name, article_content)
+
+    if cache_key not in _memory_cache or before != (result.get("employee_count"), result.get("estimated_revenue")):
+        _memory_cache[cache_key] = result
+        try:
+            from db import set_cached_company as _set
+            _set(cache_key, result)
+        except Exception:
+            logger.debug("DB cache write failed", exc_info=True)
 
     logger.info(
         f"Enriched '{company_name}': "
