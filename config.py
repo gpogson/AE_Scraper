@@ -22,8 +22,38 @@ RSS_FEEDS = [
         "url": "https://www.prnewswire.com/rss/news-releases-list.rss",
     },
     {
-        "name": "BusinessWire",
-        "url": "https://feed.businesswire.com/rss/home/?rss=G1",
+        "name": "PRNewswire-ConsumerProductsRetail",
+        "url": "https://www.prnewswire.com/rss/consumer-products-retail-latest-news/consumer-products-retail-latest-news-list.rss",
+    },
+    {
+        "name": "PRNewswire-Manufacturing",
+        "url": "https://www.prnewswire.com/rss/heavy-industry-manufacturing-latest-news/heavy-industry-manufacturing-latest-news-list.rss",
+    },
+    {
+        "name": "PRNewswire-GeneralBusiness",
+        "url": "https://www.prnewswire.com/rss/general-business-latest-news/general-business-latest-news-list.rss",
+    },
+
+    # --- BusinessWire via Google News (direct RSS returns 0 entries) ---
+    {
+        "name": "BusinessWire-Manufacturing",
+        "url": "https://news.google.com/rss/search?q=site%3Abusinesswire.com+manufacturer+OR+manufacturing+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "BusinessWire-ConsumerRetail",
+        "url": "https://news.google.com/rss/search?q=site%3Abusinesswire.com+retailer+OR+%22consumer+brand%22+OR+%22consumer+products%22+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "BusinessWire-FoodBev",
+        "url": "https://news.google.com/rss/search?q=site%3Abusinesswire.com+%22food+and+beverage%22+OR+brewery+OR+winery+OR+snack+OR+beverage+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "BusinessWire-Distribution",
+        "url": "https://news.google.com/rss/search?q=site%3Abusinesswire.com+distributor+OR+%22wholesale+distribution%22+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "BusinessWire-Business",
+        "url": "https://news.google.com/rss/search?q=site%3Abusinesswire.com+acquisition+OR+expansion+OR+appoints+OR+funding+when%3A1d&hl=en-US&gl=US&ceid=US:en",
     },
 
     # --- GlobeNewswire via Google News (direct RSS returns 403) ---
@@ -271,10 +301,64 @@ RSS_FEEDS = [
         "name": "GoogleNews-Vancouver-Winnipeg",
         "url": "https://news.google.com/rss/search?q=Vancouver+OR+Victoria+OR+Winnipeg+business+expansion+OR+acquisition+OR+%22opens+new%22&hl=en-CA&gl=CA&ceid=CA:en",
     },
+
+    # --- Regional business news (small local companies rarely use national wires) ---
+    {
+        "name": "Regional-SeattleBizJournal",
+        "url": "https://news.google.com/rss/search?q=site%3Abizjournals.com%2Fseattle+%28opens+OR+expands+OR+expansion+OR+acquires+OR+acquisition+OR+%22new+facility%22+OR+launches+OR+raises+OR+hires+OR+plans%29+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "Regional-PortlandBizJournal",
+        "url": "https://news.google.com/rss/search?q=site%3Abizjournals.com%2Fportland+%28opens+OR+expands+OR+expansion+OR+acquires+OR+acquisition+OR+%22new+facility%22+OR+launches+OR+raises+OR+hires+OR+plans%29+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "Regional-SFBizTimes",
+        "url": "https://news.google.com/rss/search?q=site%3Abizjournals.com%2Fsanfrancisco+%28opens+OR+expands+OR+expansion+OR+acquires+OR+acquisition+OR+%22new+facility%22+OR+launches+OR+raises+OR+hires+OR+plans%29+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "Regional-LABizJournal",
+        "url": "https://news.google.com/rss/search?q=site%3Abizjournals.com%2Flosangeles+%28opens+OR+expands+OR+expansion+OR+acquires+OR+acquisition+OR+%22new+facility%22+OR+launches+OR+raises+OR+hires+OR+plans%29+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "Regional-SacramentoBizJournal",
+        "url": "https://news.google.com/rss/search?q=site%3Abizjournals.com%2Fsacramento+%28opens+OR+expands+OR+expansion+OR+acquires+OR+acquisition+OR+%22new+facility%22+OR+launches+OR+raises+OR+hires+OR+plans%29+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "Regional-SanDiegoBizJournal",
+        "url": "https://news.google.com/rss/search?q=site%3Asdbj.com+OR+site%3Abizjournals.com%2Fsandiego+%28opens+OR+expands+OR+expansion+OR+acquires+OR+acquisition+OR+%22new+facility%22+OR+launches+OR+raises+OR+hires+OR+plans%29+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "Regional-PacificBizNews",
+        "url": "https://news.google.com/rss/search?q=site%3Abizjournals.com%2Fpacific+%28opens+OR+expands+OR+expansion+OR+acquires+OR+acquisition+OR+%22new+facility%22+OR+launches+OR+raises+OR+hires+OR+plans%29+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "Regional-Idaho",
+        "url": "https://news.google.com/rss/search?q=site%3Aidahobusinessreview.com+OR+site%3Aboisedev.com+%28opens+OR+expands+OR+expansion+OR+acquires+OR+acquisition+OR+%22new+facility%22+OR+launches+OR+raises+OR+hires+OR+plans%29+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "Regional-Utah",
+        "url": "https://news.google.com/rss/search?q=site%3Autahbusiness.com+%28opens+OR+expands+OR+expansion+OR+acquires+OR+acquisition+OR+%22new+facility%22+OR+launches+OR+raises+OR+hires+OR+plans%29+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "Regional-Nevada",
+        "url": "https://news.google.com/rss/search?q=site%3Annbw.com+OR+site%3Avegasinc.com+%28opens+OR+expands+OR+expansion+OR+acquires+OR+acquisition+OR+%22new+facility%22+OR+launches+OR+raises+OR+hires+OR+plans%29+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "Regional-Alaska",
+        "url": "https://news.google.com/rss/search?q=site%3Aalaskajournal.com+%28opens+OR+expands+OR+expansion+OR+acquires+OR+acquisition+OR+%22new+facility%22+OR+launches+OR+raises+OR+hires+OR+plans%29+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "Regional-BusinessInVancouver",
+        "url": "https://news.google.com/rss/search?q=site%3Abiv.com+%28opens+OR+expands+OR+expansion+OR+acquires+OR+acquisition+OR+%22new+facility%22+OR+launches+OR+raises+OR+hires+OR+plans%29+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "name": "Regional-Winnipeg",
+        "url": "https://news.google.com/rss/search?q=site%3Awinnipegfreepress.com%2Fbusiness+%28opens+OR+expands+OR+expansion+OR+acquires+OR+acquisition+OR+%22new+facility%22+OR+launches+OR+raises+OR+hires+OR+plans%29+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+    },
 ]
 
 # How often to poll feeds (minutes)
-POLL_INTERVAL_MINUTES = 10
+POLL_INTERVAL_MINUTES = 5
 
 # Only process articles published within this window. Google News sorts by relevance, not
 # recency, so this must be wide; is_seen() dedup prevents reprocessing across runs.
