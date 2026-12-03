@@ -334,10 +334,10 @@ Adjust with judgment:
 
 ━━━ INDUSTRY VERTICAL ━━━
 Use common sense — does this company's business revolve around physical products?
-- "products" — it makes, grows, distributes, or sells physical goods (manufacturers, food & beverage producers, farms, wholesale distributors, consumer brands, retailers, commercial printers).
-- "services" — it mainly sells services, software, or expertise (SaaS, consulting, agencies, staffing/recruiting, financial, legal, healthcare providers, contractors, logistics). Also "services": real estate companies, REITs, landlords, investment/holding companies, and mineral or energy royalty owners — owning assets is not making products.
+- "products" — it makes, grows, distributes, or sells PHYSICAL goods it ships or stocks (manufacturers, food & beverage producers, farms, wholesale distributors, consumer brands, retailers, commercial printers).
+- "services" — it mainly sells services, software, or expertise (SaaS, consulting, agencies, staffing/recruiting, financial, legal, healthcare providers, contractors, logistics). Software, apps, AI models, video/mobile games, websites, online platforms, and data or analytics tools are ALWAYS "services" — even when the press release calls them a "product" or "launch". Also "services": real estate companies, REITs, landlords, investment/holding companies, and mineral or energy royalty owners — owning assets is not making products.
 Vehicle dealers (auto, boat, RV, motorcycle, ATV) count as "services".
-- "excluded" — never a prospect: governments of any kind (tribal governments/nations, cities, counties, states, agencies), schools and universities, nonprofits and associations, mining companies (mineral exploration, mining, quarrying — including gold/silver/lithium/copper explorers), and oil & gas companies (exploration, drilling, production, oilfield services, pipelines).
+- "excluded" — never a prospect: governments of any kind (tribal governments/nations, cities, counties, states, agencies), schools and universities, nonprofits and associations, mining companies (mineral exploration, mining, quarrying — including gold/silver/lithium/copper explorers), oil & gas companies (exploration, drilling, production, oilfield services, pipelines), rare earth / uranium / mineral processors, and pharmaceutical, biotech, and drug-development companies (therapeutics, biopharma, drug discovery, clinical-stage life sciences).
 Judge by what the company IS, not by what the article mentions. If it does both, choose what drives most of its revenue.
 
 ━━━ SIGNAL SUMMARY ━━━

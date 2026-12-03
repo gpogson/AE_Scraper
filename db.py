@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from contextlib import contextmanager
 
 import psycopg2
@@ -89,6 +90,37 @@ def is_seen(article_id: str) -> bool:
         with conn.cursor() as cur:
             cur.execute("SELECT 1 FROM seen_articles WHERE id = %s", (article_id,))
             return cur.fetchone() is not None
+
+
+_COMPANY_SUFFIXES = {"inc", "incorporated", "llc", "ltd", "limited", "corp", "corporation",
+                     "co", "company", "holdings", "group", "the"}
+
+
+def _normalize_company(name: str) -> str:
+    words = re.sub(r"[^a-z0-9 ]", " ", (name or "").lower()).split()
+    return " ".join(w for w in words if w not in _COMPANY_SUFFIXES)
+
+
+def was_recently_routed(company_name: str, days: int = 14) -> bool:
+    """True if this company (or a name variant, e.g. 'Talus Bio' / 'Talus Bioscience, Inc.') routed recently."""
+    target = _normalize_company(company_name)
+    if not target:
+        return False
+    with _conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT DISTINCT company_name FROM article_events "
+                "WHERE should_route = 1 AND created_at >= NOW() - %s * INTERVAL '1 day'",
+                (days,),
+            )
+            for (name,) in cur.fetchall():
+                other = _normalize_company(name)
+                if other == target or (
+                    min(len(other), len(target)) >= 6
+                    and (other.startswith(target) or target.startswith(other))
+                ):
+                    return True
+    return False
 
 
 def mark_seen(article_id: str):

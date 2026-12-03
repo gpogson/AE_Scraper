@@ -21,7 +21,7 @@ from dotenv import load_dotenv
 
 from classifier import classify_article, is_routine_disclosure
 from config import POLL_INTERVAL_MINUTES
-from db import finish_run, init_db, is_seen, mark_seen, record_article_event, start_run
+from db import finish_run, init_db, is_seen, mark_seen, record_article_event, start_run, was_recently_routed
 from enricher import apply_enrichment, enrich_company, is_target_vertical
 from notifier import send_discord_notification
 from scraper import fetch_new_articles
@@ -83,6 +83,16 @@ def run_pipeline(dry_run: bool = False):
             if enrichment:
                 result = apply_enrichment(result, enrichment)
                 enriched_count += 1
+
+        # Same news often arrives from several wires — only alert once per company
+        if result.get("should_route"):
+            try:
+                if was_recently_routed(company_name):
+                    result["should_route"] = False
+                    result["exclusion_reason"] = "duplicate: company routed in last 14 days"
+                    logger.info(f"Skipped duplicate lead: {company_name}")
+            except Exception:
+                logger.debug("Duplicate check failed", exc_info=True)
 
         try:
             record_article_event(run_id, article, result)

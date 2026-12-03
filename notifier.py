@@ -61,7 +61,7 @@ def send_discord_notification(article: dict, classification: dict):
     signals             = classification.get("erp_signals") or []
     erp_likelihood      = int(classification.get("erp_likelihood") or 0)
     firmographics_score = float(classification.get("firmographics_score") or 0)
-    revenue             = classification.get("revenue_estimate") or "Unknown"
+    revenue             = (classification.get("enrichment") or {}).get("estimated_revenue")
     summary             = classification.get("signal_summary") or ""
     reasoning           = classification.get("likelihood_reasoning") or ""
     sub_industry        = classification.get("sub_industry") or ""
@@ -93,8 +93,8 @@ def send_discord_notification(article: dict, classification: dict):
         {"name": "\U0001f4f0 Article", "value": f"[Read Article]({article_url})" if article_url else "—", "inline": False},
         {"name": "\U0001f4ca Score",   "value": score_line, "inline": False},
         {"name": "\U0001f4cd Location",     "value": _location_str(location) + (" \U0001f50d" if enriched else ""), "inline": True},
-        {"name": "\U0001f4b0 Revenue Est.", "value": revenue + (" \U0001f50d" if enriched else ""), "inline": True},
-        {"name": "\U0001f465 Employees",    "value": (employees + (" \U0001f50d" if enriched else "") if employees else "Unknown"), "inline": True},
+        {"name": "\U0001f4b0 Revenue Est.", "value": f"{revenue} \U0001f50d" if revenue else "Unknown", "inline": True},
+        {"name": "\U0001f465 Employees",    "value": f"{employees} \U0001f50d" if employees else "Unknown", "inline": True},
         {"name": "\U0001f3ed Industry",     "value": industry_value[:512], "inline": True},
     ]
 

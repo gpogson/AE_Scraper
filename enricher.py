@@ -74,19 +74,19 @@ Article:
 
 Pull location from datelines (e.g. "SEATTLE, WA —"), HQ mentions, or where the company operates.
 Estimate revenue and headcount from funding size, facility scale, growth language, and industry norms.
-Prefix estimates with "est." — never return null for numeric fields.
+Prefix estimates with "est.". Only use null if the article gives no basis at all for an estimate. Never write "unknown" or "string".
 
 Reply ONLY with this JSON:
 {{
   "hq_city": "string or null",
   "hq_state_or_province": "2-letter code or null",
   "hq_country": "US or Canada or other or null",
-  "employee_count": "string",
-  "employee_count_est": <integer>,
-  "estimated_revenue": "string",
-  "revenue_millions_est": <float>,
-  "website": "string or null",
-  "industry": "string or null"
+  "employee_count": e.g. "42", "50-200", "est. 20-50", or null if no basis,
+  "employee_count_est": integer best estimate, or null if no basis,
+  "estimated_revenue": e.g. "$8M", "est. $3M-$5M", or null if no basis,
+  "revenue_millions_est": number in millions, or null if no basis,
+  "website": "https://..." or null,
+  "industry": one-line description or null
 }}"""
 
 
@@ -95,11 +95,12 @@ _EXTRACT_PROMPT = """You are extracting firmographic data about "{company_name}"
 Search results:
 {snippet}
 
-Rules — you MUST always return a number, never null or unknown:
-- employee_count: exact string if found e.g. "42", "50-200". If not found, estimate from revenue, industry, or company stage and prefix with "est."
-- employee_count_est: integer best-estimate (midpoint if range). Default to 25 if no data at all.
-- estimated_revenue: exact string if found e.g. "$8M". If not found, estimate from headcount or funding and prefix with "est."
-- revenue_millions_est: float best-estimate in millions. Default to 3.0 if no data at all.
+Rules:
+- employee_count: exact figure if found e.g. "42", "50-200". If not found, estimate from revenue, funding, or company stage and prefix with "est.". null only if there is no basis at all.
+- employee_count_est: integer best estimate (midpoint if range), or null with employee_count.
+- estimated_revenue: exact figure if found e.g. "$8M". If not found, estimate from headcount or funding and prefix with "est.". null only if there is no basis at all.
+- revenue_millions_est: number in millions, or null with estimated_revenue.
+- Never write "unknown", "not disclosed", or "string" — use null.
 - website: the company's official homepage URL (not LinkedIn, not news articles). Extract from search results.
 - hq_city, hq_state_or_province (2-letter code), hq_country ("US", "Canada", or "other")
 - industry: one-line description
@@ -109,13 +110,43 @@ Reply ONLY with this JSON:
   "hq_city": "string or null",
   "hq_state_or_province": "2-letter code or null",
   "hq_country": "US or Canada or other or null",
-  "employee_count": "string",
-  "employee_count_est": <integer>,
-  "estimated_revenue": "string",
-  "revenue_millions_est": <float>,
-  "website": "string or null",
-  "industry": "string or null"
+  "employee_count": e.g. "42", "50-200", "est. 20-50", or null if no basis,
+  "employee_count_est": integer best estimate, or null if no basis,
+  "estimated_revenue": e.g. "$8M", "est. $3M-$5M", or null if no basis,
+  "revenue_millions_est": number in millions, or null if no basis,
+  "website": "https://..." or null,
+  "industry": one-line description or null
 }}"""
+
+
+_JUNK_VALUES = {"", "string", "unknown", "not disclosed", "undisclosed", "n/a", "na", "null", "none", "-", "—"}
+
+
+def _clean_enrichment(result: dict) -> dict:
+    """
+    Normalize GPT junk ("unknown", "string", "not disclosed") to None. A numeric
+    estimate without a supporting figure is dropped too — older prompts made GPT
+    fill in defaults (25 employees / $3M) that scored as a perfect size fit.
+    """
+    result = dict(result)
+    for key in ("employee_count", "estimated_revenue", "website", "industry",
+                "hq_city", "hq_state_or_province", "hq_country"):
+        val = result.get(key)
+        if val is not None and str(val).strip().lower() in _JUNK_VALUES:
+            result[key] = None
+    for text_key in ("employee_count", "estimated_revenue"):
+        val = result.get(text_key)
+        if val is not None and not any(ch.isdigit() for ch in str(val)):
+            result[text_key] = None
+    for text_key, num_key in (("employee_count", "employee_count_est"), ("estimated_revenue", "revenue_millions_est")):
+        try:
+            num = float(result.get(num_key)) if result.get(num_key) is not None else None
+        except (TypeError, ValueError):
+            num = None
+        if result.get(text_key) is None or num is None or num <= 0:
+            num = None
+        result[num_key] = num
+    return result
 
 
 def _estimate_from_article(company_name: str, article_content: str) -> dict | None:
@@ -195,7 +226,7 @@ def _firmographics_score(enrichment: dict) -> tuple[float, str | None]:
     rev_confirmed = not str(enrichment.get("estimated_revenue") or "est.").strip().lower().startswith("est")
 
     if emp is not None and emp > _MAX_EMPLOYEES:
-        return 0.0, f"employee count too high (~{emp})"
+        return 0.0, f"employee count too high (~{emp:.0f})"
     if rev is not None and rev > _MAX_REVENUE_M and rev_confirmed:
         return 0.0, f"revenue too high (~${rev:.0f}M)"
 
@@ -245,13 +276,14 @@ def enrich_company(company_name: str, article_content: str = "") -> dict | None:
     # L1: in-memory
     if cache_key in _memory_cache:
         logger.info(f"Cache hit (memory) for '{company_name}'")
-        return _memory_cache[cache_key]
+        return _clean_enrichment(_memory_cache[cache_key])
 
     # L2: database
     try:
         from db import get_cached_company
         cached = get_cached_company(cache_key)
         if cached:
+            cached = _clean_enrichment(cached)
             _memory_cache[cache_key] = cached
             logger.info(f"Cache hit (DB) for '{company_name}'")
             return cached
@@ -270,11 +302,18 @@ def enrich_company(company_name: str, article_content: str = "") -> dict | None:
         return None
     if result is None:
         return None
+    result = _clean_enrichment(result)
 
-    if not result.get("employee_count"):
-        result["employee_count"] = "est. 10-50"
-    if not result.get("estimated_revenue"):
-        result["estimated_revenue"] = "est. $1M-$5M"
+    # Search found the company but no size data — try estimating from the article
+    if snippet and article_content and (
+        result.get("employee_count") is None or result.get("estimated_revenue") is None
+    ):
+        estimate = _estimate_from_article(company_name, article_content)
+        if estimate:
+            estimate = _clean_enrichment(estimate)
+            for keys in (("employee_count", "employee_count_est"), ("estimated_revenue", "revenue_millions_est")):
+                if result.get(keys[0]) is None and estimate.get(keys[0]) is not None:
+                    result[keys[0]], result[keys[1]] = estimate.get(keys[0]), estimate.get(keys[1])
 
     _memory_cache[cache_key] = result
     try:

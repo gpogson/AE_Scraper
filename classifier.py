@@ -32,12 +32,33 @@ _C_SUITE_RE = re.compile(
 )
 _GROWTH_RANKING_RE = re.compile(r"\binc\.? ?5000\b|fastest[- ]growing", re.IGNORECASE)
 
+# Backstop for industry tagging: GPT often calls software/biotech "products"
+# because the article announces a "product launch". Matched against sub_industry.
+_EXCLUDED_INDUSTRY_RE = re.compile(
+    r"pharma|biotech|biopharm|drug (discovery|development)|therapeutic|clinical[- ]stage|life sciences"
+    r"|\bmining\b|mineral (exploration|processing|extraction)|minerals (production|processing)|rare earth|uranium|oil (and|&) gas|petroleum",
+    re.IGNORECASE,
+)
+_SERVICES_INDUSTRY_RE = re.compile(
+    r"software|saas|\bapps?\b|\bAI\b|artificial intelligence|machine learning"
+    r"|video gam|mobile gam|online gam|interactive entertainment"
+    r"|data analytics|cloud|cybersecurity|fintech|comparison|edtech",
+    re.IGNORECASE,
+)
+
 
 def is_routine_disclosure(title: str) -> bool:
     return bool(_ROUTINE_TITLE_RE.search(title or ""))
 
 
 def _apply_hard_rules(result: dict, article: dict) -> None:
+    sub_industry = result.get("sub_industry") or ""
+    if result.get("industry_vertical") == "products":
+        if _EXCLUDED_INDUSTRY_RE.search(sub_industry):
+            result["industry_vertical"] = "excluded"
+        elif _SERVICES_INDUSTRY_RE.search(sub_industry):
+            result["industry_vertical"] = "services"
+
     if result.get("industry_vertical") == "excluded":
         return
     text = f"{article.get('title', '')} {article.get('content', '')}"
